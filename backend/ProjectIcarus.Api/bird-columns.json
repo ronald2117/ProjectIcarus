@@ -1,0 +1,11 @@
+[
+  { "key": "name", "label": "Name", "type": "text", "required": true },
+  { "key": "species", "label": "Species", "type": "text", "required": false },
+  { "key": "color", "label": "Color", "type": "text", "required": false },
+  { "key": "height", "label": "Height", "type": "number", "required": false },
+  { "key": "weight", "label": "Weight", "type": "number", "required": false },
+  { "key": "dateRescued", "label": "Date Rescued", "type": "date", "required": false },
+  { "key": "locationFound", "label": "Location Found", "type": "text", "required": false },
+  { "key": "condition", "label": "Condition", "type": "select", "required": false, "options": ["Good", "Fair", "Critical"] },
+  { "key": "status", "label": "Status", "type": "select", "required": false, "options": ["In Care", "Released", "Deceased"] }
+]

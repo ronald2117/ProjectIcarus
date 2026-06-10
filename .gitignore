@@ -1,0 +1,27 @@
+# General
+.env
+*.user
+*.suo
+.vs/
+
+# .NET
+bin/
+obj/
+*.user
+
+# Node / React
+node_modules/
+dist/
+.cache/
+
+# Logs
+*.log
+logs/
+
+# Database
+*.mdf
+*.ldf
+
+# OS
+.DS_Store
+Thumbs.db
