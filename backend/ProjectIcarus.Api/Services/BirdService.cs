@@ -25,8 +25,7 @@ public class BirdService : IBirdService
 
         // Create the default columns file if it doesn't already exist
         if (!File.Exists(_columnsFilePath))
-            File.WriteAllText(_columnsFilePath,
-                JsonSerializer.Serialize(DefaultColumns(), JsonOpts));
+            File.WriteAllText(_columnsFilePath, JsonSerializer.Serialize(DefaultColumns(), JsonOpts));
     }
 
     // ── Columns ──────────────────────────────────────────────────────────────────
@@ -36,8 +35,7 @@ public class BirdService : IBirdService
         try
         {
             var json = await File.ReadAllTextAsync(_columnsFilePath);
-            return JsonSerializer.Deserialize<List<BirdColumnDefinition>>(json, JsonOpts)
-                   ?? DefaultColumns();
+            return JsonSerializer.Deserialize<List<BirdColumnDefinition>>(json, JsonOpts) ?? DefaultColumns();
         }
         catch
         {
@@ -103,8 +101,7 @@ public class BirdService : IBirdService
 
     public async Task<BirdDto> UpdateBirdAsync(int id, Dictionary<string, string?> data)
     {
-        var bird = await _context.Birds.FindAsync(id)
-                   ?? throw new KeyNotFoundException($"Bird with id {id} not found.");
+        var bird = await _context.Birds.FindAsync(id) ?? throw new KeyNotFoundException($"Bird with id {id} not found.");
         bird.Data = SerializeData(data);
         bird.UpdatedAt = DateTime.UtcNow;
         await _context.SaveChangesAsync();
@@ -113,8 +110,7 @@ public class BirdService : IBirdService
 
     public async Task DeleteBirdAsync(int id)
     {
-        var bird = await _context.Birds.FindAsync(id)
-                   ?? throw new KeyNotFoundException($"Bird with id {id} not found.");
+        var bird = await _context.Birds.FindAsync(id) ?? throw new KeyNotFoundException($"Bird with id {id} not found.");
         _context.Birds.Remove(bird);
         await _context.SaveChangesAsync();
     }
@@ -138,8 +134,9 @@ public class BirdService : IBirdService
         {
             return JsonSerializer.Deserialize<Dictionary<string, string?>>(json) ?? new();
         }
-        catch
+        catch (JsonException ex)
         {
+            Console.WriteLine(ex.Message);
             return new();
         }
     }
