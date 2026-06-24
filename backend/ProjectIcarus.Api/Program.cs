@@ -9,14 +9,14 @@ using ProjectIcarus.Api.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 
-// ── Database ─────────────────────────────────────────────────────────────────
+// Db
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection"),
         sqlOptions => sqlOptions.EnableRetryOnFailure()
     ));
 
-// ── Auth (JWT) ────────────────────────────────────────────────────────────────
+// Auth
 var jwtKey = builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException("Jwt:Key is not configured. Set the JWT__KEY environment variable.");
 
@@ -37,14 +37,14 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddAuthorization();
 
-// ── CORS (allow React dev server) ─────────────────────────────────────────────
+//CORS
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("ReactApp", policy =>
     {
         policy
             .WithOrigins(
-                builder.Configuration["AllowedOrigins:ReactDev"] ?? "http://localhost:5173"
+                builder.Configuration["AllowedOrigins:ReactDev"] ?? "http://localhost:3000"
             )
             .AllowAnyHeader()
             .AllowAnyMethod();

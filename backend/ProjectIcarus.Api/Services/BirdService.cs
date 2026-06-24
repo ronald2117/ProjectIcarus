@@ -27,9 +27,7 @@ public class BirdService : IBirdService
         if (!File.Exists(_columnsFilePath))
             File.WriteAllText(_columnsFilePath, JsonSerializer.Serialize(DefaultColumns(), JsonOpts));
     }
-
-    // ── Columns ──────────────────────────────────────────────────────────────────
-
+    //Columns
     public async Task<List<BirdColumnDefinition>> GetColumnsAsync()
     {
         try
@@ -75,7 +73,7 @@ public class BirdService : IBirdService
         return newColumns;
     }
 
-    // ── CRUD ─────────────────────────────────────────────────────────────────────
+    // Crud
 
     public async Task<List<BirdDto>> GetAllBirdsAsync()
     {
@@ -115,7 +113,7 @@ public class BirdService : IBirdService
         await _context.SaveChangesAsync();
     }
 
-    // ── Helpers ───────────────────────────────────────────────────────────────────
+    // helpers
 
     private static BirdDto ToDto(Bird bird) => new()
     {

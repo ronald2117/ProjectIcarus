@@ -23,7 +23,7 @@ export default function ColumnManager({ columns: initialColumns, onSave, onClose
     label: '', key: '', type: 'text', required: false, options: '',
   });
 
-  // ── Remove column ──────────────────────────────────────────────────────────────
+  // Remove column
   const handleRemove = (key) => {
     setColumns(prev => prev.filter(c => c.key !== key));
     // Only track removed if it was an existing key (not newly added & then removed)
@@ -32,7 +32,7 @@ export default function ColumnManager({ columns: initialColumns, onSave, onClose
     }
   };
 
-  // ── Add column ─────────────────────────────────────────────────────────────────
+  // Add column
   const handleLabelChange = (label) => {
     setNewCol(prev => ({ ...prev, label, key: toCamelKey(label) }));
     setAddError('');
@@ -62,7 +62,7 @@ export default function ColumnManager({ columns: initialColumns, onSave, onClose
     setAddError('');
   };
 
-  // ── Save ───────────────────────────────────────────────────────────────────────
+  // Save
   const handleSave = async () => {
     if (removedKeys.length > 0) {
       const ok = window.confirm(
