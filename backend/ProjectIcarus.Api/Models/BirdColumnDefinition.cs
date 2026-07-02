@@ -1,10 +1,24 @@
+
 namespace ProjectIcarus.Api.Models;
 
 public class BirdColumnDefinition
 {
-    public string Key { get; set; } = string.Empty;      // camelCase identifier, e.g. "dateRescued"
-    public string Label { get; set; } = string.Empty;    // Display name, e.g. "Date Rescued"
-    public string Type { get; set; } = "text";           // text | date | number | select
-    public bool Required { get; set; } = false;
-    public List<string>? Options { get; set; }            // Only for type="select"
+    public int Id { get; set; }
+    public string Title { get; set; } = "Default Title";
+    public string Width { get; set; } = "1fr";
+
+    public List<BirdSubColumnDefinition> SubColumns { get; set; } = new List<BirdSubColumnDefinition>();
+
+    public BirdColumnDefinition()
+    {
+        // Initialize with a default sub-column
+        SubColumns.Add(new BirdSubColumnDefinition());
+    }
+
+    public BirdColumnDefinition(string title, string width, List<BirdSubColumnDefinition> subColumns)
+    {
+        Title = title;
+        this.Width = Width;
+        SubColumns = subColumns ?? new List<BirdSubColumnDefinition>();
+    }
 }

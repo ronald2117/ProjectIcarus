@@ -15,19 +15,19 @@ public class BirdService : IBirdService
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         PropertyNameCaseInsensitive = true,
-        WriteIndented = true
+        WriteIndented = true 
     };
-
     public BirdService(AppDbContext context, IWebHostEnvironment env)
     {
         _context = context;
         _columnsFilePath = Path.Combine(env.ContentRootPath, "bird-columns.json");
 
-        // Create the default columns file if it doesn't already exist
         if (!File.Exists(_columnsFilePath))
             File.WriteAllText(_columnsFilePath, JsonSerializer.Serialize(DefaultColumns(), JsonOpts));
     }
-    //Columns
+
+    // Columns
+
     public async Task<List<BirdColumnDefinition>> GetColumnsAsync()
     {
         try
@@ -41,23 +41,43 @@ public class BirdService : IBirdService
         }
     }
 
+    public async Task<List<BirdSubColumnDefinition>> GetSubColumnsAsync(int columnId)
+    {
+        var columns = await GetColumnsAsync();
+        return columns.Where(c => c.Id == columnId).SelectMany(c => c.SubColumns).ToList();
+    }
+
+    public async Task<BirdSubColumnDefinition?> GetSubColumnByIdAsync(int subColumnId)
+    {
+        var columns = await GetColumnsAsync();
+        return columns.SelectMany(c => c.SubColumns).FirstOrDefault(sc => sc.Id == subColumnId);
+    }
+
     public async Task<List<BirdColumnDefinition>> SaveColumnsAsync(List<BirdColumnDefinition> newColumns)
     {
-        // Determine which keys were removed
         var currentColumns = await GetColumnsAsync();
-        var removedKeys = currentColumns
-            .Select(c => c.Key)
-            .Except(newColumns.Select(c => c.Key))
+
+        // Collect all sub-column IDs that exist now but are absent in the new config
+        var currentSubIds = currentColumns
+            .SelectMany(c => c.SubColumns)
+            .Select(sc => sc.Id.ToString())
             .ToHashSet();
 
-        // Purge removed keys from every bird record immediately
-        if (removedKeys.Count > 0)
+        var newSubIds = newColumns
+            .SelectMany(c => c.SubColumns)
+            .Select(sc => sc.Id.ToString())
+            .ToHashSet();
+
+        var removedSubIds = currentSubIds.Except(newSubIds).ToHashSet();
+
+        // Purge data for every removed sub-column across all bird records
+        if (removedSubIds.Count > 0)
         {
             var birds = await _context.Birds.ToListAsync();
             foreach (var bird in birds)
             {
                 var data = DeserializeData(bird.Data);
-                foreach (var key in removedKeys)
+                foreach (var key in removedSubIds)
                     data.Remove(key);
                 bird.Data = SerializeData(data);
                 bird.UpdatedAt = DateTime.UtcNow;
@@ -66,21 +86,19 @@ public class BirdService : IBirdService
                 await _context.SaveChangesAsync();
         }
 
-        // Persist new column configuration
         await File.WriteAllTextAsync(_columnsFilePath,
             JsonSerializer.Serialize(newColumns, JsonOpts));
 
         return newColumns;
     }
 
-    // Crud
+    //  Bird CRUD 
 
     public async Task<List<BirdDto>> GetAllBirdsAsync()
     {
         var birds = await _context.Birds
             .OrderByDescending(b => b.CreatedAt)
             .ToListAsync();
-
         return birds.Select(ToDto).ToList();
     }
 
@@ -99,7 +117,8 @@ public class BirdService : IBirdService
 
     public async Task<BirdDto> UpdateBirdAsync(int id, Dictionary<string, string?> data)
     {
-        var bird = await _context.Birds.FindAsync(id) ?? throw new KeyNotFoundException($"Bird with id {id} not found.");
+        var bird = await _context.Birds.FindAsync(id)
+            ?? throw new KeyNotFoundException($"Bird with id {id} not found.");
         bird.Data = SerializeData(data);
         bird.UpdatedAt = DateTime.UtcNow;
         await _context.SaveChangesAsync();
@@ -108,12 +127,13 @@ public class BirdService : IBirdService
 
     public async Task DeleteBirdAsync(int id)
     {
-        var bird = await _context.Birds.FindAsync(id) ?? throw new KeyNotFoundException($"Bird with id {id} not found.");
+        var bird = await _context.Birds.FindAsync(id)
+            ?? throw new KeyNotFoundException($"Bird with id {id} not found.");
         _context.Birds.Remove(bird);
         await _context.SaveChangesAsync();
     }
 
-    // helpers
+    // Helpers 
 
     private static BirdDto ToDto(Bird bird) => new()
     {
@@ -128,27 +148,32 @@ public class BirdService : IBirdService
 
     private static Dictionary<string, string?> DeserializeData(string json)
     {
-        try
-        {
-            return JsonSerializer.Deserialize<Dictionary<string, string?>>(json) ?? new();
-        }
-        catch (JsonException ex)
-        {
-            Console.WriteLine(ex.Message);
-            return new();
-        }
+        try { return JsonSerializer.Deserialize<Dictionary<string, string?>>(json) ?? new(); }
+        catch { return new(); }
     }
 
     private static List<BirdColumnDefinition> DefaultColumns() =>
     [
-        new() { Key = "name",          Label = "Name",           Type = "text",   Required = true  },
-        new() { Key = "species",       Label = "Species",        Type = "text"                      },
-        new() { Key = "color",         Label = "Color",          Type = "text"                      },
-        new() { Key = "dateRescued",   Label = "Date Rescued",   Type = "date"                      },
-        new() { Key = "locationFound", Label = "Location Found", Type = "text"                      },
-        new() { Key = "condition",     Label = "Condition",      Type = "select",
-                Options = ["Good", "Fair", "Critical"]                                              },
-        new() { Key = "status",        Label = "Status",         Type = "select",
-                Options = ["In Care", "Released", "Deceased"]                                       },
+        new BirdColumnDefinition
+        {
+            Id = 1, Title = "Key Details", Width = "1fr",
+            SubColumns =
+            [
+                new() { Id = 1, Label = "Common Name",         Type = "text" },
+                new() { Id = 2, Label = "Scientific Name",     Type = "text" },
+                new() { Id = 3, Label = "Family",              Type = "text" },
+                new() { Id = 4, Label = "Conservation Status", Type = "text" },
+            ]
+        },
+        new BirdColumnDefinition
+        {
+            Id = 2, Title = "Physical Characteristics", Width = "1fr",
+            SubColumns =
+            [
+                new() { Id = 5, Label = "Size",                 Type = "text" },
+                new() { Id = 6, Label = "Coloration",           Type = "text" },
+                new() { Id = 7, Label = "Distinctive Features", Type = "text" },
+            ]
+        },
     ];
 }

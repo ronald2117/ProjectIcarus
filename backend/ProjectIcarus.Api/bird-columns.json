@@ -1,87 +1,120 @@
 [
   {
-    "key": "name",
-    "label": "Name",
-    "type": "text",
-    "required": true,
-    "options": null
-  },
-  {
-    "key": "age",
-    "label": "Age",
-    "type": "number",
-    "required": false,
-    "options": null
-  },
-  {
-    "key": "species",
-    "label": "Species",
-    "type": "text",
-    "required": false,
-    "options": null
-  },
-  {
-    "key": "color",
-    "label": "Color",
-    "type": "text",
-    "required": false,
-    "options": null
-  },
-  {
-    "key": "height",
-    "label": "Height",
-    "type": "number",
-    "required": false,
-    "options": null
-  },
-  {
-    "key": "weight",
-    "label": "Weight",
-    "type": "number",
-    "required": false,
-    "options": null
-  },
-  {
-    "key": "dateRescued",
-    "label": "Date Rescued",
-    "type": "date",
-    "required": false,
-    "options": null
-  },
-  {
-    "key": "locationFound",
-    "label": "Location Found",
-    "type": "text",
-    "required": false,
-    "options": null
-  },
-  {
-    "key": "condition",
-    "label": "Condition",
-    "type": "select",
-    "required": false,
-    "options": [
-      "Good",
-      "Fair",
-      "Critical"
+    "id": 1,
+    "title": "Key Details",
+    "width": "1fr",
+    "subColumns": [
+      {
+        "id": 1,
+        "label": "Common Name",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": 2,
+        "label": "Scientific Name",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": 3,
+        "label": "Family",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": 4,
+        "label": "Order",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": 5,
+        "label": "Conservation Status",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": 6,
+        "label": "Habitat",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": 7,
+        "label": "Diet",
+        "type": "text",
+        "required": false
+      }
     ]
   },
   {
-    "key": "status",
-    "label": "Status",
-    "type": "select",
-    "required": false,
-    "options": [
-      "In Care",
-      "Released",
-      "Deceased"
+    "id": 2,
+    "title": "Physical Characteristics",
+    "width": "1fr",
+    "subColumns": [
+      {
+        "id": 8,
+        "label": "Size",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": 9,
+        "label": "Coloration",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": 10,
+        "label": "Distinctive Features",
+        "type": "text",
+        "required": false
+      }
     ]
-  }, 
+  },
   {
-    "key": "notes",
-    "label": "Notes",
-    "type": "text",
-    "required": false,
-    "options": null
+    "id": 3,
+    "title": "Behavior and Ecology",
+    "width": "1fr",
+    "subColumns": [
+      {
+        "id": 11,
+        "label": "Behavioral Traits",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": 12,
+        "label": "Migration Patterns",
+        "type": "text",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "title": "Conservation and Management",
+    "width": "2fr",
+    "subColumns": [
+      {
+        "id": 13,
+        "label": "Conservation Efforts",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": 14,
+        "label": "Threats",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": 15,
+        "label": "Population Trends",
+        "type": "text",
+        "required": false
+      }
+    ]
   }
 ]

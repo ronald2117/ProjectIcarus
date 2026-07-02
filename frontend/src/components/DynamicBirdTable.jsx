@@ -2,53 +2,51 @@ import { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { getColumns, updateColumns, getBirds, createBird, updateBird, deleteBird } from '../api/birds';
 import BirdModal from './BirdModal';
-import ColumnManager from './ColumnManager';
 
-// ── Cell renderer ────────────────────────────────────────────────────────────────
+// Helpers 
 const STATUS_COLORS = {
-  'In Care':  'badge-blue',
-  'Released': 'badge-green',
-  'Deceased': 'badge-red',
-  'Good':     'badge-green',
-  'Fair':     'badge-yellow',
-  'Critical': 'badge-red',
+  'In Care': 'badge-blue', 'Released': 'badge-green', 'Deceased': 'badge-red',
+  'Good': 'badge-green', 'Fair': 'badge-yellow', 'Critical': 'badge-red',
 };
 
-function CellValue({ value, col }) {
-  if (!value) return <span className="cell-empty">—</span>;
+/** All sub-columns flattened from the super-column list */
+function allSubCols(columns) {
+  return columns.flatMap(sc => sc.subColumns ?? []);
+}
 
-  if (col.type === 'date') {
+function CellValue({ value, subCol }) {
+  if (!value) return <span className="cell-empty">XXX</span>;
+  if (subCol.type === 'date') {
     const d = new Date(value);
     return isNaN(d) ? value : d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
   }
-  if (col.type === 'select') {
+  if (subCol.type === 'select') {
     const cls = STATUS_COLORS[value] || 'badge-default';
     return <span className={`badge ${cls}`}>{value}</span>;
   }
   return value;
 }
 
-// ── Sort icon ────────────────────────────────────────────────────────────────────
 function SortIcon({ active, direction }) {
   if (!active) return <span className="sort-icon sort-idle">↕</span>;
   return <span className="sort-icon sort-active">{direction === 'asc' ? '↑' : '↓'}</span>;
 }
 
-// ── Main component ────────────────────────────────────────────────────────────────
+// Main component
 export default function DynamicBirdTable() {
-  const [columns, setColumns]           = useState([]);
-  const [birds, setBirds]               = useState([]);
-  const [loading, setLoading]           = useState(true);
-  const [error, setError]               = useState('');
-  const [search, setSearch]             = useState('');
-  const [sort, setSort]                 = useState({ key: null, dir: 'asc' });
-  const [modalOpen, setModalOpen]       = useState(false);
-  const [editingBird, setEditingBird]   = useState(null);   // null = adding
-  const [colMgrOpen, setColMgrOpen]     = useState(false);
-  const [deleteId, setDeleteId]         = useState(null);   // pending delete confirmation
+  const [columns, setColumns]             = useState([]);   // super-columns
+  const [birds, setBirds]                 = useState([]);
+  const [loading, setLoading]             = useState(true);
+  const [error, setError]                 = useState('');
+  const [search, setSearch]               = useState('');
+  const [sort, setSort]                   = useState({ key: null, dir: 'asc' }); // key = subCol.id string
+  const [modalOpen, setModalOpen]         = useState(false);
+  const [editingBird, setEditingBird]     = useState(null);
+  const [colMgrOpen, setColMgrOpen]       = useState(false);
+  const [deleteId, setDeleteId]           = useState(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
 
-  // ── Data fetching ──────────────────────────────────────────────────────────────
+  // Data fetching
   const fetchAll = async () => {
     setLoading(true);
     setError('');
@@ -65,13 +63,17 @@ export default function DynamicBirdTable() {
 
   useEffect(() => { fetchAll(); }, []);
 
-  // ── Filter + sort ──────────────────────────────────────────────────────────────
+  // Derived: flat sub-columns 
+  const subCols = useMemo(() => allSubCols(columns), [columns]);
+  const totalCols = subCols.length + 2; // # + data cols + Actions
+
+  //  Filter + sort (keyed by sub-column id as string) 
   const displayed = useMemo(() => {
     let list = [...birds];
     if (search.trim()) {
       const q = search.toLowerCase();
       list = list.filter(b =>
-        columns.some(col => (b.data[col.key] ?? '').toLowerCase().includes(q))
+        subCols.some(sc => (b.data[String(sc.id)] ?? '').toLowerCase().includes(q))
       );
     }
     if (sort.key) {
@@ -82,24 +84,19 @@ export default function DynamicBirdTable() {
       });
     }
     return list;
-  }, [birds, columns, search, sort]);
+  }, [birds, subCols, search, sort]);
 
-  // ── Sort toggle ────────────────────────────────────────────────────────────────
-  const handleSort = (key) => {
+  const handleSort = (key) =>
     setSort(prev =>
       prev.key === key
         ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' }
         : { key, dir: 'asc' }
     );
-  };
 
-  // ── CRUD handlers ──────────────────────────────────────────────────────────────
+  // CRUD 
   const handleSaveBird = async (data) => {
-    if (editingBird) {
-      await updateBird(editingBird.id, data);
-    } else {
-      await createBird(data);
-    }
+    if (editingBird) await updateBird(editingBird.id, data);
+    else             await createBird(data);
     setModalOpen(false);
     setEditingBird(null);
     fetchAll();
@@ -107,23 +104,18 @@ export default function DynamicBirdTable() {
 
   const handleDeleteConfirm = async () => {
     setDeleteLoading(true);
-    try {
-      await deleteBird(deleteId);
-      setDeleteId(null);
-      fetchAll();
-    } finally {
-      setDeleteLoading(false);
-    }
+    try { await deleteBird(deleteId); setDeleteId(null); fetchAll(); }
+    finally { setDeleteLoading(false); }
   };
 
   const handleColumnsUpdate = async (newCols) => {
     const saved = await updateColumns(newCols);
     setColumns(saved);
     setColMgrOpen(false);
-    fetchAll(); // Refresh birds since some data may have been purged
+    fetchAll();
   };
 
-  // ── Render ─────────────────────────────────────────────────────────────────────
+  // Render 
   return (
     <section className="bird-section">
       {/* Header bar */}
@@ -141,38 +133,19 @@ export default function DynamicBirdTable() {
           <div className="search-wrap">
             <span className="search-icon">🔍</span>
             <input
-              id="bird-search"
-              className="search-input"
-              type="text"
-              placeholder="Search birds…"
-              value={search}
+              id="bird-search" className="search-input" type="text"
+              placeholder="Search birds…" value={search}
               onChange={e => setSearch(e.target.value)}
             />
           </div>
-          <button
-            id="manage-cols-btn"
-            className="btn btn-ghost"
-            onClick={() => setColMgrOpen(true)}
-            title="Manage Columns"
-          >
-            ⚙ Columns
-          </button>
-          <button
-            id="add-bird-btn"
-            className="btn btn-primary btn-sm"
-            onClick={() => { setEditingBird(null); setModalOpen(true); }}
-          >
+          <button id="add-bird-btn" className="btn btn-primary btn-sm"
+            onClick={() => { setEditingBird(null); setModalOpen(true); }}>
             + Add Bird
           </button>
         </div>
       </div>
 
-      {/* Error */}
-      {error && (
-        <div className="bird-error">
-          <span>⚠</span> {error}
-        </div>
-      )}
+      {error && <div className="bird-error"><span>⚠</span> {error}</div>}
 
       {/* Table */}
       <div className="bird-table-wrapper">
@@ -185,30 +158,36 @@ export default function DynamicBirdTable() {
           <div className="bird-empty">
             <div className="empty-icon">📋</div>
             <p className="empty-title">No columns configured</p>
-            <p className="empty-sub">Click <strong>⚙ Columns</strong> to add your first column.</p>
+            <p className="empty-sub">Click <strong>⚙ Columns</strong> to add your first group.</p>
           </div>
         ) : (
           <table className="bird-table">
             <thead>
-              <tr>
-                <th className="col-num">#</th>
-                {columns.map(col => (
-                  <th
-                    key={col.key}
-                    className="col-sortable"
-                    onClick={() => handleSort(col.key)}
-                  >
-                    <span>{col.label}</span>
-                    <SortIcon active={sort.key === col.key} direction={sort.dir} />
+              {/* Row 1 — Super columns */}
+              <tr className="thead-super">
+                <th className="col-num th-super-num" rowSpan={2}>#</th>
+                {columns.map(sc => (
+                  <th key={sc.id} className="th-super" colSpan={sc.subColumns?.length || 1}>
+                    {sc.title}
                   </th>
                 ))}
-                <th className="col-actions">Actions</th>
+                <th className="col-actions th-super-actions" rowSpan={2}>Actions</th>
+              </tr>
+              {/* Row 2 — Sub columns */}
+              <tr className="thead-sub">
+                {subCols.map(sub => (
+                  <th key={sub.id} className="th-sub col-sortable"
+                    onClick={() => handleSort(String(sub.id))}>
+                    <span>{sub.label}</span>
+                    <SortIcon active={sort.key === String(sub.id)} direction={sort.dir} />
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
               {displayed.length === 0 ? (
                 <tr>
-                  <td colSpan={columns.length + 2} className="empty-row">
+                  <td colSpan={totalCols} className="empty-row">
                     <div className="bird-empty">
                       <div className="empty-icon">🐦</div>
                       <p className="empty-title">No birds found</p>
@@ -222,47 +201,28 @@ export default function DynamicBirdTable() {
                 displayed.map((bird, idx) => (
                   <tr key={bird.id} className={deleteId === bird.id ? 'row-deleting' : ''}>
                     <td className="col-num">{idx + 1}</td>
-                    {columns.map(col => (
-                      <td key={col.key}>
-                        <CellValue value={bird.data[col.key]} col={col} />
+                    {subCols.map(sub => (
+                      <td key={sub.id}>
+                        <CellValue value={bird.data[String(sub.id)]} subCol={sub} />
                       </td>
                     ))}
                     <td className="col-actions">
                       {deleteId === bird.id ? (
                         <div className="delete-confirm-inline">
                           <span className="confirm-text">Delete?</span>
-                          <button
-                            className="btn-icon btn-confirm-yes"
-                            onClick={handleDeleteConfirm}
-                            disabled={deleteLoading}
-                            title="Confirm delete"
-                          >
+                          <button className="btn-icon btn-confirm-yes" onClick={handleDeleteConfirm}
+                            disabled={deleteLoading} title="Confirm delete">
                             {deleteLoading ? '…' : '✓'}
                           </button>
-                          <button
-                            className="btn-icon btn-confirm-no"
-                            onClick={() => setDeleteId(null)}
-                            title="Cancel"
-                          >
-                            ✕
-                          </button>
+                          <button className="btn-icon btn-confirm-no"
+                            onClick={() => setDeleteId(null)} title="Cancel">✕</button>
                         </div>
                       ) : (
                         <div className="row-actions">
-                          <button
-                            className="btn-icon btn-edit"
-                            title="Edit"
-                            onClick={() => { setEditingBird(bird); setModalOpen(true); }}
-                          >
-                            ✏
-                          </button>
-                          <button
-                            className="btn-icon btn-delete"
-                            title="Delete"
-                            onClick={() => setDeleteId(bird.id)}
-                          >
-                            🗑
-                          </button>
+                          <button className="btn-icon btn-edit" title="Edit"
+                            onClick={() => { setEditingBird(bird); setModalOpen(true); }}>✏</button>
+                          <button className="btn-icon btn-delete" title="Delete"
+                            onClick={() => setDeleteId(bird.id)}>🗑</button>
                         </div>
                       )}
                     </td>
@@ -274,24 +234,17 @@ export default function DynamicBirdTable() {
         )}
       </div>
 
-      {/* Modals — rendered at document.body via portal to escape the
-          bird-section's CSS transform stacking context */}
+      {/* Portals — escape bird-section's CSS transform stacking context */}
       {modalOpen && createPortal(
-        <BirdModal
-          columns={columns}
-          bird={editingBird}
+        <BirdModal columns={columns} bird={editingBird}
           onSave={handleSaveBird}
-          onClose={() => { setModalOpen(false); setEditingBird(null); }}
-        />,
+          onClose={() => { setModalOpen(false); setEditingBird(null); }} />,
         document.body
       )}
-
       {colMgrOpen && createPortal(
-        <ColumnManager
-          columns={columns}
+        <ColumnManager columns={columns}
           onSave={handleColumnsUpdate}
-          onClose={() => setColMgrOpen(false)}
-        />,
+          onClose={() => setColMgrOpen(false)} />,
         document.body
       )}
     </section>

@@ -66,7 +66,7 @@ const AppRoutes = () => (
 );
 
 const App = () => (
-  <BrowserRouter>
+  <BrowserRouter> {/* Router Provider */}
     <AuthProvider>
       <AppRoutes />
     </AuthProvider>
