@@ -45,6 +45,67 @@ namespace ProjectIcarus.Api.Migrations
                     b.ToTable("Birds");
                 });
 
+            modelBuilder.Entity("ProjectIcarus.Api.Models.SubColumn", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("OptionsJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Required")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("SuperColumnId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SuperColumnId");
+
+                    b.ToTable("SubColumns");
+                });
+
+            modelBuilder.Entity("ProjectIcarus.Api.Models.SuperColumn", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Width")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("1fr");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SuperColumns");
+                });
+
             modelBuilder.Entity("ProjectIcarus.Api.Models.User", b =>
                 {
                     b.Property<int>("Id")
@@ -79,6 +140,22 @@ namespace ProjectIcarus.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("ProjectIcarus.Api.Models.SubColumn", b =>
+                {
+                    b.HasOne("ProjectIcarus.Api.Models.SuperColumn", "SuperColumn")
+                        .WithMany("SubColumns")
+                        .HasForeignKey("SuperColumnId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SuperColumn");
+                });
+
+            modelBuilder.Entity("ProjectIcarus.Api.Models.SuperColumn", b =>
+                {
+                    b.Navigation("SubColumns");
                 });
 #pragma warning restore 612, 618
         }

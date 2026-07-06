@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import './BirdModal.css';
 
 /**
  * BirdModal — Add / Edit a bird record.

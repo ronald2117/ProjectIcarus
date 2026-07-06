@@ -2,6 +2,8 @@ import { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { getColumns, updateColumns, getBirds, createBird, updateBird, deleteBird } from '../api/birds';
 import BirdModal from './BirdModal';
+import ColumnManager from './ColumnManager';
+import './DynamicBirdTable.css';
 
 // Helpers 
 const STATUS_COLORS = {
@@ -138,6 +140,14 @@ export default function DynamicBirdTable() {
               onChange={e => setSearch(e.target.value)}
             />
           </div>
+          <button
+            id="manage-cols-btn"
+            className="btn btn-ghost"
+            onClick={() => setColMgrOpen(true)}
+            title="Manage Columns"
+          >
+            ⚙ Columns
+          </button>
           <button id="add-bird-btn" className="btn btn-primary btn-sm"
             onClick={() => { setEditingBird(null); setModalOpen(true); }}>
             + Add Bird

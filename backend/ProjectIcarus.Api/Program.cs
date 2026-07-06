@@ -103,7 +103,13 @@ if (app.Environment.IsDevelopment())
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.Migrate();
+
+    // Seed column definitions from bird-columns.json (or defaults) if the
+    // SuperColumns table is empty (i.e. first run after the new migration).
+    var birdService = scope.ServiceProvider.GetRequiredService<IBirdService>();
+    await birdService.EnsureDefaultColumnsAsync();
 }
+
 
 if (app.Environment.IsDevelopment())
 {

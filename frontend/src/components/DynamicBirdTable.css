@@ -1,0 +1,311 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+   DynamicBirdTable.css
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── Section shell ── */
+.bird-section {
+  background: var(--clr-surface-1);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  animation: card-in 0.5s 0.1s ease both;
+}
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0)    scale(1);    }
+}
+
+/* ── Section header bar ── */
+.bird-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-lg) var(--space-xl);
+  border-bottom: 1px solid var(--clr-border);
+  gap: var(--space-md);
+}
+
+.bird-header-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.bird-header-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-shrink: 0;
+}
+
+.bird-section-icon {
+  font-size: 1.75rem;
+  line-height: 1;
+  filter: drop-shadow(0 0 8px rgba(124,92,255,0.35));
+}
+
+.bird-section-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--clr-text);
+  margin: 0;
+}
+
+.bird-section-sub {
+  font-size: 0.8125rem;
+  color: var(--clr-text-faint);
+  margin: 0.15rem 0 0;
+}
+
+/* ── Search input ── */
+.search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.search-icon {
+  position: absolute;
+  left: 0.65rem;
+  font-size: 0.85rem;
+  pointer-events: none;
+  opacity: 0.5;
+}
+.search-input {
+  background: var(--clr-surface-2);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+  color: var(--clr-text);
+  font-size: 0.875rem;
+  font-family: inherit;
+  padding: 0.45rem 0.75rem 0.45rem 2rem;
+  width: 200px;
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
+  outline: none;
+}
+.search-input::placeholder { color: var(--clr-text-faint); }
+.search-input:focus {
+  border-color: var(--clr-border-active);
+  box-shadow: 0 0 0 3px rgba(124,92,255,0.12);
+}
+
+/* ── Ghost/small buttons ── */
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--clr-border);
+  color: var(--clr-text-muted);
+  font-size: 0.8125rem;
+  padding: 0.45rem 0.875rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 600;
+  transition: all var(--t-fast);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.btn-ghost:hover {
+  border-color: var(--clr-border-active);
+  background: var(--clr-surface-2);
+  color: var(--clr-text);
+}
+.btn-sm { padding: 0.45rem 1rem; font-size: 0.8125rem; }
+
+/* ── Error banner ── */
+.bird-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  background: var(--clr-error-bg);
+  border-bottom: 1px solid rgba(248,113,113,0.2);
+  color: var(--clr-error);
+  padding: 0.75rem var(--space-xl);
+  font-size: 0.875rem;
+}
+
+/* ── Loading / empty states ── */
+.bird-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-3xl);
+  color: var(--clr-text-muted);
+  font-size: 0.9375rem;
+}
+
+.bird-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-3xl) var(--space-xl);
+  text-align: center;
+}
+
+.empty-icon  { font-size: 3rem; opacity: 0.5; }
+.empty-title { font-size: 1rem; font-weight: 700; color: var(--clr-text-muted); }
+.empty-sub   { font-size: 0.875rem; color: var(--clr-text-faint); max-width: 300px; }
+
+/* ── Table wrapper ── */
+.bird-table-wrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.bird-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.bird-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+/* ── Table base th ── */
+.bird-table th {
+  background: var(--clr-surface-3);
+  color: var(--clr-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--clr-border);
+  white-space: nowrap;
+}
+
+/* ── Super-column header row (row 1) ── */
+.thead-super .th-super {
+  background: var(--clr-surface-2);
+  color: var(--clr-primary-hover);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-align: center;
+  border-bottom: 1px solid var(--clr-border-active);
+  border-right: 1px solid var(--clr-border);
+  padding: 0.6rem 1rem;
+}
+.thead-super .th-super:last-child { border-right: none; }
+
+/* # and Actions span both rows */
+.th-super-num,
+.th-super-actions {
+  background: var(--clr-surface-3) !important;
+  color: var(--clr-text-muted) !important;
+  text-align: center;
+  vertical-align: middle;
+  border-right: 1px solid var(--clr-border);
+  border-bottom: 2px solid var(--clr-border);
+}
+.th-super-actions { border-right: none; }
+
+/* ── Sub-column header row (row 2) ── */
+.thead-sub .th-sub {
+  background: var(--clr-surface-3);
+  border-top: none;
+  border-right: 1px solid rgba(255,255,255,0.04);
+  font-size: 0.7rem;
+}
+.thead-sub .th-sub:last-child { border-right: none; }
+.thead-sub .th-sub:first-child { border-left: 1px solid var(--clr-border-active); }
+
+.bird-table th.col-sortable {
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--t-fast);
+}
+.bird-table th.col-sortable:hover { background: var(--clr-surface-2); color: var(--clr-text); }
+
+/* ── Table body ── */
+.bird-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  color: var(--clr-text);
+  vertical-align: middle;
+  white-space: nowrap;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bird-table tbody tr { transition: background var(--t-fast); }
+.bird-table tbody tr:hover { background: var(--clr-surface-2); }
+.bird-table tbody tr:last-child td { border-bottom: none; }
+.bird-table tr.row-deleting { background: rgba(248,113,113,0.05); }
+
+.col-num     { width: 48px; text-align: center; color: var(--clr-text-faint); }
+.col-actions { width: 100px; text-align: center; }
+.empty-row   { padding: 0 !important; }
+
+/* ── Sort icon ── */
+.sort-icon    { margin-left: 6px; font-size: 0.75rem; }
+.sort-idle    { color: var(--clr-text-faint); }
+.sort-active  { color: var(--clr-primary-hover); }
+
+/* ── Cell helpers ── */
+.cell-empty { color: var(--clr-text-faint); opacity: 0.5; }
+
+/* ── Status/condition badges ── */
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.badge-blue   { background: rgba(96,165,250,0.15); color: #60a5fa; }
+.badge-green  { background: rgba(52,211,153,0.15); color: #34d399; }
+.badge-red    { background: rgba(248,113,113,0.15); color: #f87171; }
+.badge-yellow { background: rgba(251,191,36,0.15);  color: #fbbf24; }
+.badge-default{ background: var(--clr-surface-3); color: var(--clr-text-muted); }
+
+/* ── Row action buttons ── */
+.row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+.btn-icon {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+  padding: 0.3rem 0.45rem;
+  border-radius: var(--radius-sm);
+  transition: background var(--t-fast), transform var(--t-fast);
+  line-height: 1;
+}
+.btn-icon:hover { transform: scale(1.1); }
+.btn-edit:hover   { background: rgba(124,92,255,0.15); }
+.btn-delete:hover { background: rgba(248,113,113,0.15); }
+
+/* Inline delete confirmation */
+.delete-confirm-inline {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  justify-content: center;
+}
+.confirm-text     { font-size: 0.75rem; color: var(--clr-error); font-weight: 600; }
+.btn-confirm-yes  { background: rgba(52,211,153,0.15); color: #34d399; }
+.btn-confirm-no   { background: rgba(248,113,113,0.15); color: #f87171; }
+.btn-confirm-yes:hover { background: rgba(52,211,153,0.3); }
+.btn-confirm-no:hover  { background: rgba(248,113,113,0.3); }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .bird-header       { flex-direction: column; align-items: flex-start; }
+  .bird-header-right { width: 100%; }
+  .search-input      { width: 100%; }
+}

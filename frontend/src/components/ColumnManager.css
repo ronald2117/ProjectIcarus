@@ -1,0 +1,374 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+   ColumnManager.css  —  Accordion-style column schema editor
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── Modal container ──────────────────────────────────────────────────────────
+   Fixed height so the body scroll works correctly.
+   Do NOT set overflow:hidden here — the overlay clips it.           */
+.col-mgr {
+  background: var(--clr-surface-1);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-xl);
+  width: 92vw;
+  max-width: 860px;
+  height: 88vh;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  /* overflow: hidden is intentionally NOT set here — see card fix below */
+  box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+  animation: modal-in 0.25s cubic-bezier(0.22,1,0.36,1);
+}
+
+/* ── Header ── */
+.col-mgr-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 1.375rem 1.75rem 1.125rem;
+  border-bottom: 1px solid var(--clr-border);
+  flex-shrink: 0;                 /* never shrink — always visible */
+}
+.col-mgr-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--clr-text);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+.col-mgr-subtitle {
+  font-size: 0.8125rem;
+  color: var(--clr-text-faint);
+  margin: 0.25rem 0 0;
+}
+
+/* ── Scrollable body ──────────────────────────────────────────────────────────
+   KEY FIX: min-height:0 lets the flex item shrink below its content
+   so overflow-y:auto can actually scroll instead of the item expanding
+   past the dialog boundary.                                          */
+.col-mgr-body {
+  flex: 1 1 0;          /* grow + shrink, base-size 0 */
+  min-height: 0;        /* ← critical: enables inner scroll */
+  overflow-y: auto;
+  padding: 1.25rem 1.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(124,92,255,0.3) transparent;
+}
+.col-mgr-body::-webkit-scrollbar       { width: 5px; }
+.col-mgr-body::-webkit-scrollbar-track { background: transparent; }
+.col-mgr-body::-webkit-scrollbar-thumb {
+  background: rgba(124,92,255,0.3);
+  border-radius: 999px;
+}
+
+/* ── Footer ── */
+.col-mgr-foot {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.75rem;
+  border-top: 1px solid var(--clr-border);
+  background: var(--clr-surface-2);
+  flex-shrink: 0;                 /* never shrink — always visible */
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+}
+
+/* ════════════════════════════════════════
+   ACCORDION GROUP CARDS
+   ════════════════════════════════════════
+   KEY FIX: do NOT use overflow:hidden on the card itself.
+   Instead apply border-radius to head & body so backgrounds
+   still respect rounded corners without clipping content.     */
+
+.col-mgr-card {
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-lg);
+  /* No overflow:hidden — was clipping card content on collapse */
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
+  background: var(--clr-surface-1);
+}
+.col-mgr-card:hover   { box-shadow: 0 0 0 1px rgba(124,92,255,0.25); }
+.col-mgr-card.is-open { border-color: rgba(124,92,255,0.4); }
+
+/* Card header */
+.col-mgr-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.75rem 1rem;
+  background: rgba(124,92,255,0.08);
+  /* Round only the TOP corners (bottom is rounded when collapsed) */
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--t-fast), border-radius var(--t-fast);
+}
+/* When open, bottom corners should square off so body butts up against it */
+.col-mgr-card.is-open .col-mgr-card-head {
+  background: rgba(124,92,255,0.11);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-bottom: 1px solid rgba(124,92,255,0.2);
+}
+.col-mgr-card-head:hover { background: rgba(124,92,255,0.14); }
+
+.col-mgr-chevron {
+  font-size: 0.7rem;
+  color: var(--clr-primary-hover);
+  flex-shrink: 0;
+  width: 14px;
+}
+
+/* Group title — always visible, even when collapsed */
+.col-mgr-group-title {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 700;
+  /* Use clr-text so it's always legible against the dark card-head background */
+  color: var(--clr-text);
+  padding: 0.25rem 0.5rem;
+  cursor: text;
+  transition: border-color var(--t-fast), background var(--t-fast);
+  font-family: inherit;
+  outline: none;
+}
+.col-mgr-group-title::placeholder {
+  color: var(--clr-text-faint);
+  font-weight: 400;
+}
+.col-mgr-group-title:focus {
+  background: var(--clr-surface-3);
+  border-color: var(--clr-border-active);
+  color: var(--clr-text);
+}
+
+.col-mgr-badge {
+  font-size: 0.7rem;
+  color: var(--clr-text-faint);
+  background: var(--clr-surface-3);
+  border: 1px solid var(--clr-border);
+  border-radius: 999px;
+  padding: 0.1rem 0.6rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.col-mgr-remove-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--clr-text-faint);
+  font-size: 0.75rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: var(--radius-sm);
+  line-height: 1;
+  flex-shrink: 0;
+  transition: all var(--t-fast);
+  font-family: inherit;
+}
+.col-mgr-remove-btn:hover {
+  background: rgba(248,113,113,0.15);
+  color: var(--clr-error);
+}
+
+/* ════════════════════════════════════════
+   CARD BODY  (sub-columns list)
+   ════════════════════════════════════════ */
+.col-mgr-card-body {
+  padding: 0.875rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  /* Round only the BOTTOM corners */
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: var(--clr-surface-1);
+}
+
+.col-mgr-sub-empty {
+  font-size: 0.8125rem;
+  color: var(--clr-text-faint);
+  text-align: center;
+  padding: 1rem 0.5rem;
+  opacity: 0.75;
+}
+
+/* ── Sub-column card ─────────────────────────────────────────────────────────
+   Each sub-column gets its own card with two rows so nothing is cramped. */
+.col-mgr-sub-row {
+  background: var(--clr-surface-2);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 0.875rem;
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
+}
+.col-mgr-sub-row:hover {
+  border-color: var(--clr-border-active);
+  box-shadow: 0 1px 6px rgba(0,0,0,0.15);
+}
+
+/* Row 1: label | type | required | delete */
+.col-mgr-sub-row-top {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  flex-wrap: wrap;
+}
+
+/* Row 2: options (only for 'select' type) */
+.col-mgr-sub-row-bottom {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.col-mgr-options-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--clr-text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* Field sizing */
+.col-mgr-sub-label {
+  flex: 1 1 160px;
+  min-width: 120px;
+  font-size: 0.875rem !important;
+  padding: 0.4rem 0.625rem !important;
+}
+.col-mgr-sub-type {
+  flex: 0 0 110px;
+  font-size: 0.875rem !important;
+  padding: 0.4rem 0.625rem !important;
+}
+.col-mgr-sub-options {
+  flex: 1;
+  font-size: 0.875rem !important;
+  padding: 0.4rem 0.625rem !important;
+}
+
+/* Required checkbox */
+.col-mgr-sub-req {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--clr-text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
+  user-select: none;
+}
+.col-mgr-sub-req input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--clr-primary);
+}
+
+/* Delete button */
+.col-mgr-sub-del {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--clr-text-faint);
+  font-size: 0.75rem;
+  padding: 0.35rem 0.45rem;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+  line-height: 1;
+  transition: all var(--t-fast);
+  font-family: inherit;
+  margin-left: auto;
+}
+.col-mgr-sub-del:hover {
+  background: rgba(248,113,113,0.15);
+  color: var(--clr-error);
+}
+
+/* ── Add column button (inside a card body) ── */
+.col-mgr-add-sub {
+  align-self: flex-start;
+  margin-top: 0.25rem;
+  font-size: 0.8125rem !important;
+  padding: 0.4rem 1rem !important;
+  border-radius: var(--radius-sm) !important;
+  color: var(--clr-text-faint);
+}
+.col-mgr-add-sub:hover { color: var(--clr-primary-hover); }
+
+/* ── Add group dashed button ── */
+.col-mgr-add-group {
+  width: 100%;
+  border-style: dashed !important;
+  padding: 0.75rem !important;
+  font-size: 0.875rem !important;
+  color: var(--clr-text-faint);
+  justify-content: center;
+  border-radius: var(--radius-lg) !important;
+  transition: all var(--t-fast) !important;
+}
+.col-mgr-add-group:hover {
+  border-color: var(--clr-border-active) !important;
+  color: var(--clr-primary-hover);
+  background: rgba(124,92,255,0.05);
+}
+
+/* ── Empty state ── */
+.col-mgr-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 3rem 1rem;
+  text-align: center;
+}
+.col-mgr-empty-icon { font-size: 2.75rem; opacity: 0.35; }
+.col-mgr-empty-text { font-size: 1rem; font-weight: 600; color: var(--clr-text-muted); }
+.col-mgr-empty-sub  { font-size: 0.8125rem; color: var(--clr-text-faint); }
+
+/* ── Deletion danger banner ── */
+.col-danger-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  background: rgba(251,191,36,0.08);
+  border: 1px solid rgba(251,191,36,0.25);
+  border-radius: var(--radius-md);
+  padding: 0.875rem 1rem;
+  font-size: 0.875rem;
+  color: #fbbf24;
+  line-height: 1.5;
+}
+.col-danger-banner > span { font-size: 1.1rem; flex-shrink: 0; }
+.removed-keys {
+  font-family: monospace;
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  .col-mgr {
+    width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+  .col-mgr-head,
+  .col-mgr-body,
+  .col-mgr-foot {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  .col-mgr-sub-type { flex: 0 0 90px; }
+}
