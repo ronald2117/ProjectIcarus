@@ -185,15 +185,21 @@ export default function DynamicBirdTable() {
               </tr>
               {/* Row 2 — Sub columns */}
               <tr className="thead-sub">
-                {subCols.map(sub => (
-                  <th key={sub.id} className="th-sub col-sortable"
-                    onClick={() => handleSort(String(sub.id))}>
-                    <span>{sub.label}</span>
-                    <SortIcon active={sort.key === String(sub.id)} direction={sort.dir} />
-                  </th>
-                ))}
+                {subCols.map(sub => {
+                  // Only apply width if it's a real CSS table value (not "1fr" which is grid-only)
+                  const w = sub.width && sub.width !== '1fr' ? sub.width : null;
+                  return (
+                    <th key={sub.id} className="th-sub col-sortable"
+                      style={w ? { width: w, minWidth: w } : undefined}
+                      onClick={() => handleSort(String(sub.id))}>
+                      <span>{sub.label}</span>
+                      <SortIcon active={sort.key === String(sub.id)} direction={sort.dir} />
+                    </th>
+                  );
+                })}
               </tr>
             </thead>
+
             <tbody>
               {displayed.length === 0 ? (
                 <tr>

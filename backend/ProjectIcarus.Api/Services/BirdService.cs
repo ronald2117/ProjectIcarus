@@ -95,7 +95,7 @@ public class BirdService : IBirdService
             {
                 Id    = dto.Id,
                 Title = dto.Title,
-                Width = dto.Width ?? "1fr",
+                Width = dto.Width ?? string.Empty,
                 Order = i
             };
             _context.SuperColumns.Add(superEntity);
@@ -109,6 +109,7 @@ public class BirdService : IBirdService
                     Label         = sub.Label,
                     Type          = sub.Type,
                     Required      = sub.Required,
+                    Width         = string.IsNullOrWhiteSpace(sub.Width) ? null : sub.Width,
                     OptionsJson   = sub.Options?.Count > 0
                                         ? JsonSerializer.Serialize(sub.Options)
                                         : null,
@@ -208,6 +209,7 @@ public class BirdService : IBirdService
         Label    = s.Label,
         Type     = s.Type,
         Required = s.Required,
+        Width    = s.Width,
         Options  = s.OptionsJson is not null
                        ? JsonSerializer.Deserialize<List<string>>(s.OptionsJson)
                        : null

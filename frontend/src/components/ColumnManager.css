@@ -240,13 +240,13 @@
 
 /* Field sizing */
 .col-mgr-sub-label {
-  flex: 1 1 160px;
-  min-width: 120px;
+  flex: 1 1 140px;
+  min-width: 100px;
   font-size: 0.875rem !important;
   padding: 0.4rem 0.625rem !important;
 }
 .col-mgr-sub-type {
-  flex: 0 0 110px;
+  flex: 0 0 100px;
   font-size: 0.875rem !important;
   padding: 0.4rem 0.625rem !important;
 }
@@ -254,6 +254,67 @@
   flex: 1;
   font-size: 0.875rem !important;
   padding: 0.4rem 0.625rem !important;
+}
+
+/* ── Shared field-tag badge (W label) ── */
+.col-mgr-field-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: rgba(124,92,255,0.18);
+  color: var(--clr-primary-hover);
+  border-radius: var(--radius-sm);
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+/* ── Super-column width input (inside card header) ── */
+.col-mgr-super-width-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-shrink: 0;
+  cursor: default;
+}
+.col-mgr-super-width-input {
+  width: 90px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  color: var(--clr-text);
+  padding: 0.2rem 0.4rem;
+  font-family: monospace;
+  cursor: text;
+  transition: border-color var(--t-fast), background var(--t-fast);
+  outline: none;
+}
+.col-mgr-super-width-input::placeholder { color: var(--clr-text-faint); font-family: inherit; }
+.col-mgr-super-width-input:focus {
+  background: var(--clr-surface-3);
+  border-color: var(--clr-border-active);
+}
+
+/* ── Sub-column width input ── */
+.col-mgr-sub-width-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-shrink: 0;
+  cursor: default;
+}
+.col-mgr-sub-width {
+  flex: 0 0 85px !important;
+  width: 85px !important;
+  min-width: unset !important;
+  font-size: 0.875rem !important;
+  padding: 0.4rem 0.5rem !important;
+  font-family: monospace;
 }
 
 /* Required checkbox */

@@ -8,7 +8,7 @@ public class SuperColumn
 {
     public int Id { get; set; }
     public string Title { get; set; } = string.Empty;
-    public string Width { get; set; } = "1fr";
+    public string Width { get; set; } = string.Empty;
     /// <summary>Display order among super-columns (0-based).</summary>
     public int Order { get; set; } = 0;
 
