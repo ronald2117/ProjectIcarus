@@ -285,6 +285,7 @@
   border-radius: var(--radius-sm);
   transition: background var(--t-fast), transform var(--t-fast);
   line-height: 1;
+  color: white;
 }
 .btn-icon:hover { transform: scale(1.1); }
 .btn-edit:hover   { background: rgba(124,92,255,0.15); }
