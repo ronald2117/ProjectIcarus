@@ -138,7 +138,7 @@ const SuperColumnCard = memo(function SuperColumnCard({
           onChange={e => onUpdateTitle(group.id, e.target.value)}
         />
 
-        <label className="col-mgr-super-width-label" onClick={e => e.stopPropagation()}>
+        {/* <label className="col-mgr-super-width-label" onClick={e => e.stopPropagation()}>
           <span className="col-mgr-field-tag">W</span>
           <input
             className="col-mgr-super-width-input"
@@ -148,7 +148,7 @@ const SuperColumnCard = memo(function SuperColumnCard({
             onChange={e => onUpdateWidth(group.id, e.target.value)}
             title="Column group width (e.g. 200px, 1fr, 20%)"
           />
-        </label>
+        </label> */}
 
         <span className="col-mgr-badge">
           {subCount} col{subCount !== 1 ? 's' : ''}

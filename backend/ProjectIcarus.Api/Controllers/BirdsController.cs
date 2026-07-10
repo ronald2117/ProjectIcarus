@@ -11,10 +11,12 @@ namespace ProjectIcarus.Api.Controllers;
 public class BirdsController : ControllerBase
 {
     private readonly IBirdService _birdService;
+    private readonly ILogger<BirdsController> _logger;
 
-    public BirdsController(IBirdService birdService)
+    public BirdsController(IBirdService birdService, ILogger<BirdsController> logger)
     {
         _birdService = birdService;
+        _logger = logger;
     }
 
     // ── Column Schema ─────────────────────────────────────────────────────────────
@@ -63,6 +65,7 @@ public class BirdsController : ControllerBase
             return BadRequest(new { message = "Bird data is required." });
 
         var bird = await _birdService.CreateBirdAsync(data);
+        _logger.LogInformation("Bird created: {BirdId} by {Username}", bird.Id, User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value);
         return CreatedAtAction(nameof(GetAll), new { id = bird.Id }, bird);
     }
 
@@ -78,6 +81,7 @@ public class BirdsController : ControllerBase
         try
         {
             var bird = await _birdService.UpdateBirdAsync(id, data);
+            _logger.LogInformation("Bird updated: {BirdId} by {Username}", bird.Id, User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value);
             return Ok(bird);
         }
         catch (KeyNotFoundException ex)
@@ -95,6 +99,7 @@ public class BirdsController : ControllerBase
         try
         {
             await _birdService.DeleteBirdAsync(id);
+            _logger.LogInformation("Bird deleted: {BirdId} by {Username}", id, User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value);
             return NoContent();
         }
         catch (KeyNotFoundException ex)

@@ -5,9 +5,17 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using ProjectIcarus.Api.Data;
 using ProjectIcarus.Api.Services;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Serilog Config
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .WriteTo.File("logs/myapp-.txt", rollingInterval: RollingInterval.Day)
+    .CreateLogger();
+
+builder.Host.UseSerilog();
 
 // Db
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -96,6 +104,9 @@ builder.Services.AddSwaggerGen(c =>
 
 // ── Build ─────────────────────────────────────────────────────────────────────
 var app = builder.Build();
+
+// Add Request Logging MiddlewareSerilog
+app.UseSerilogRequestLogging();
 
 // Auto-apply migrations on startup (development only)
 if (app.Environment.IsDevelopment())

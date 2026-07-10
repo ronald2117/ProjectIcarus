@@ -33,11 +33,9 @@ const DashboardPage = () => {
         </div>
       </nav>
 
-      {/* ── Main Content ── */}
       <main className="dashboard-main">
-        {/* Welcome section */}
         <div className="dashboard-hero">
-          <div className="hero-badge">🚀 Dashboard</div>
+          {/* <div className="hero-badge">🚀 Dashboard</div> */}
           <h1 className="hero-title">
             Welcome,{' '}
             <span className="hero-name">{user?.username}</span>
@@ -47,7 +45,6 @@ const DashboardPage = () => {
           </p>
         </div>
 
-        {/* ── Dynamic Bird Table ── */}
         <DynamicBirdTable />
       </main>
     </div>
