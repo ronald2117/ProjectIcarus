@@ -429,7 +429,7 @@ export default function ColumnManager({ columns: initialColumns, onSave, onClose
             className="btn btn-primary"
             onClick={handleSave}
             disabled={saving}
-          >
+          >    
             {saving ? <><span className="spinner" /> Saving…</> : 'Save Columns'}
           </button>
         </div>

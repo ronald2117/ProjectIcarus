@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
@@ -34,6 +34,20 @@ const PublicRoute = ({ children }) => {
   return !user ? children : <Navigate to="/dashboard" replace />;
 };
 
+const NotFoundPage = () => (
+  <div className="auth-page">
+    <div className="auth-card">
+      <h1 className="auth-title">Page not found</h1>
+      <p className="auth-subtitle">The page you are looking for does not exist.</p>
+      <div className="auth-footer">
+        <Link to="/login" className="auth-link">
+          Go to login
+        </Link>
+      </div>
+    </div>
+  </div>
+);
+
 const AppRoutes = () => (
   <Routes>
     <Route path="/" element={<Navigate to="/login" replace />} />
@@ -61,7 +75,7 @@ const AppRoutes = () => (
         </ProtectedRoute>
       }
     />
-    <Route path="*" element={<Navigate to="/login" replace />} />
+    <Route path="*" element={<NotFoundPage />} />
   </Routes>
 );
 

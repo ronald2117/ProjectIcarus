@@ -1,16 +1,9 @@
 import { useState, useEffect } from 'react';
 import './BirdModal.css';
 
-/**
- * BirdModal — Add / Edit a bird record.
- * columns: BirdColumnDefinition[]  (super-columns with .subColumns[])
- * bird:    existing BirdDto for edit, null for add
- * Data is keyed by sub-column id (as string), e.g. { "1": "Eagle", "5": "Brown" }
- */
 export default function BirdModal({ columns, bird, onSave, onClose }) {
   const isEdit = Boolean(bird);
 
-  // Flatten sub-columns from all super-columns
   const subCols = columns.flatMap(sc => sc.subColumns ?? []);
 
   // Form state keyed by String(subCol.id)
